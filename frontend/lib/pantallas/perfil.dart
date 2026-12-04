@@ -230,8 +230,21 @@ class _PerfilState extends State<Perfil> {
         foregroundColor: Colors.white,
       ),
       body: _cargando
-          ? const Center(
-              child: CircularProgressIndicator(color: AppColors.barraHome),
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircularProgressIndicator(
+                    color: AppColors.barraHome,
+                  ),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: _cerrarSesion,
+                    icon: const Icon(Icons.logout_rounded),
+                    label: const Text('Cerrar sesión'),
+                  ),
+                ],
+              ),
             )
           : _error != null
           ? Center(
@@ -260,6 +273,11 @@ class _PerfilState extends State<Perfil> {
                         _cargarPerfil();
                       },
                       child: const Text('Reintentar'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _cerrarSesion,
+                      icon: const Icon(Icons.logout_rounded),
+                      label: const Text('Cerrar sesión'),
                     ),
                   ],
                 ),

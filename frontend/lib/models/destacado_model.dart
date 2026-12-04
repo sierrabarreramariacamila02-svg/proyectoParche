@@ -30,11 +30,12 @@ class DestacadoModel {
 
   /// Permite reutilizar la cuadrícula del home, que trabaja con ProductoModel
   ProductoModel toProducto() => ProductoModel(
-        id: id,
-        nombre: nombre,
-        descripcion: descripcion,
-        precio: precio,
-        categoria: 'Destacados',
-        imagenUrl: imagenUrl,
-      );
+    id: id,
+    nombre: nombre,
+    descripcion: descripcion,
+    precio: precio,
+    categoria: 'Destacados',
+    imagenUrl: imagenUrl,
+    destacado: true,
+  );
 }

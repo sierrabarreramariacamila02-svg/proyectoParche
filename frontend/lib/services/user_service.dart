@@ -134,11 +134,16 @@ class UserService {
     final url = Uri.parse('${ApiConfig.baseUrl}/auth/verify-recovery-code');
 
     try {
-      final response = await http.post(
-        url,
-        headers: ApiConfig.headers,
-        body: jsonEncode({'email': email.trim(), 'codigo': codigo.trim()}),
-      );
+      final response = await http
+          .post(
+            url,
+            headers: ApiConfig.headers,
+            body: jsonEncode({'email': email.trim(), 'codigo': codigo.trim()}),
+          )
+          .timeout(
+            const Duration(seconds: 60),
+            onTimeout: () => throw TimeoutException('Tiempo de espera agotado'),
+          );
 
       if (response.statusCode == 200) return;
 
@@ -152,6 +157,10 @@ class UserService {
 
       throw Exception(
         'Servidor no disponible o ruta no encontrada (Código ${response.statusCode})',
+      );
+    } on TimeoutException {
+      throw Exception(
+        'El servidor no respondió a tiempo. Revisa tu conexión e inténtalo nuevamente.',
       );
     } catch (e) {
       throw Exception(e.toString().replaceAll('Exception: ', ''));

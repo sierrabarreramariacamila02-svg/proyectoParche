@@ -2,12 +2,12 @@ import 'package:elparchee/app_colors.dart';
 import 'package:elparchee/components/chat_elparche_modal.dart';
 import 'package:elparchee/components/customer_bottom_navigation.dart';
 import 'package:elparchee/models/producto_model.dart';
-import 'package:elparchee/pantallas/buscar.dart';
 import 'package:elparchee/pantallas/carrito.dart';
 import 'package:elparchee/pantallas/detalle_producto.dart';
 import 'package:elparchee/pantallas/manual_usuario.dart';
 import 'package:elparchee/pantallas/notificaciones.dart';
 import 'package:elparchee/services/cart_service.dart';
+import 'package:elparchee/services/destacado_service.dart';
 import 'package:elparchee/services/producto_service.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -70,6 +70,7 @@ class _ProductosState extends State<Productos> {
   @override
   void initState() {
     super.initState();
+    DestacadoService.cambios.addListener(_cargarProductosHome);
     _cargarProductosHome();
     _cargarDatosUsuario();
   }
@@ -95,12 +96,16 @@ class _ProductosState extends State<Productos> {
       _errorCarga = null;
     });
     try {
-      final productos = await _productoService.obtenerProductos();
+      final productosFuture = _productoService.obtenerProductos();
+      final destacadosFuture = DestacadoService.obtener();
+      final productos = await productosFuture;
+      final destacados = await destacadosFuture;
       if (!mounted) return;
       setState(() {
-        _listaDestacados = productos
-            .where((producto) => producto.destacado)
-            .toList();
+        _listaDestacados = [
+          ...productos.where((producto) => producto.destacado),
+          ...destacados.map((destacado) => destacado.toProducto()),
+        ];
         _isLoading = false;
       });
     } catch (error) {
@@ -136,19 +141,6 @@ class _ProductosState extends State<Productos> {
           ),
         ),
         actions: [
-          if (_adminMode)
-            IconButton(
-              tooltip: 'Buscar productos',
-              icon: const Icon(Icons.search, color: Colors.white),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const Buscar(isAdmin: true),
-                  ),
-                );
-              },
-            ),
           IconButton(
             tooltip: 'Manual de usuario',
             icon: const Icon(Icons.menu_book_outlined, color: Colors.white),
@@ -492,6 +484,7 @@ class _ProductosState extends State<Productos> {
 
   @override
   void dispose() {
+    DestacadoService.cambios.removeListener(_cargarProductosHome);
     _controller.dispose();
     super.dispose();
   }

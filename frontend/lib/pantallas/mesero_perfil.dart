@@ -142,8 +142,21 @@ class _MeseroPerfilPageState extends State<MeseroPerfilPage> {
         foregroundColor: Colors.white,
       ),
       body: _loading
-          ? const Center(
-              child: CircularProgressIndicator(color: AppColors.barraHome),
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircularProgressIndicator(
+                    color: AppColors.barraHome,
+                  ),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: _logout,
+                    icon: const Icon(Icons.logout),
+                    label: const Text('Cerrar sesión'),
+                  ),
+                ],
+              ),
             )
           : _error != null
           ? Center(
@@ -158,6 +171,12 @@ class _MeseroPerfilPageState extends State<MeseroPerfilPage> {
                       onPressed: _loadProfile,
                       icon: const Icon(Icons.refresh),
                       label: const Text('Reintentar'),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: _logout,
+                      icon: const Icon(Icons.logout),
+                      label: const Text('Cerrar sesión'),
                     ),
                   ],
                 ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'inicioSesion.dart';
 import '../services/user_service.dart';
 
 class ConfirmacionCodigo extends StatefulWidget {
@@ -22,7 +23,6 @@ class _ConfirmacionCodigoState extends State<ConfirmacionCodigo> {
   Timer? _timer;
   int _segundos = 600;
   bool _verificando = false;
-  bool _verificado = false;
 
   @override
   void initState() {
@@ -69,9 +69,13 @@ class _ConfirmacionCodigoState extends State<ConfirmacionCodigo> {
       await UserService().verificarCodigoRecuperacion(widget.destino, codigo);
       if (!mounted) return;
       _timer?.cancel();
-      setState(() => _verificado = true);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Código verificado correctamente')),
+      );
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const Iniciosesion()),
+        (_) => false,
       );
     } catch (error) {
       if (!mounted) return;
@@ -184,9 +188,7 @@ class _ConfirmacionCodigoState extends State<ConfirmacionCodigo> {
                     width: 220,
                     height: 46,
                     child: ElevatedButton(
-                      onPressed: _verificando || _verificado
-                          ? null
-                          : _verificar,
+                      onPressed: _verificando ? null : _verificar,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _boton,
                         foregroundColor: Colors.black,
@@ -202,9 +204,9 @@ class _ConfirmacionCodigoState extends State<ConfirmacionCodigo> {
                                 strokeWidth: 2,
                               ),
                             )
-                          : Text(
-                              _verificado ? 'Verificado' : 'Verificar',
-                              style: const TextStyle(
+                          : const Text(
+                              'Verificar',
+                              style: TextStyle(
                                 fontWeight: FontWeight.bold,
                               ),
                             ),

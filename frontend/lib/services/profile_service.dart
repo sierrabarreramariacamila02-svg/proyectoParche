@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -51,6 +52,7 @@ class ProfileService {
           'avatar',
           await avatar.readAsBytes(),
           filename: avatar.name,
+          contentType: _imageContentType(avatar),
         ),
       );
     }
@@ -65,6 +67,33 @@ class ProfileService {
       );
     }
     return profile;
+  }
+
+  MediaType _imageContentType(XFile image) {
+    final mimeType = image.mimeType;
+    if (mimeType != null && mimeType.startsWith('image/')) {
+      return MediaType.parse(mimeType);
+    }
+
+    switch (image.name.split('.').last.toLowerCase()) {
+      case 'jpg':
+      case 'jpeg':
+        return MediaType('image', 'jpeg');
+      case 'png':
+        return MediaType('image', 'png');
+      case 'webp':
+        return MediaType('image', 'webp');
+      case 'gif':
+        return MediaType('image', 'gif');
+      case 'heic':
+        return MediaType('image', 'heic');
+      case 'heif':
+        return MediaType('image', 'heif');
+      case 'bmp':
+        return MediaType('image', 'bmp');
+      default:
+        throw Exception('No se pudo identificar el formato de la imagen.');
+    }
   }
 
   Future<void> eliminarCuenta() async {

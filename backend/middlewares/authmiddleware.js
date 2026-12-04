@@ -11,6 +11,7 @@ export const verificarToken = (req, res, next) => {
 
   jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
     if (err) {
+      console.error('FALLO DEL TOKEN ->', err.name, '|', err.message);
       return res.status(403).json({ error: 'Token inválido o expirado' });
     }
     req.usuario = decoded;
